@@ -1,0 +1,24 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local tooling / agent state
+.omo/
+.codegraph/
+.opencode/
+.playwright-mcp/
+
+# Generated stubs are committed deliberately (solo-dev, no CI codegen yet)
+# but ignore regenerated scratch dirs
+*.egg-info/
+
+# OS / editor
+.DS_Store
+*.swp
