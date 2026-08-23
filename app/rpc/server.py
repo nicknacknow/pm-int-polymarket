@@ -10,6 +10,7 @@ from rpc import (
     get_enriched_feed,
     get_event_detail,
     get_events,
+    get_full_profile,
     get_polymarket_profile,
     get_wallet_info,
     resolve_market_title,
@@ -38,6 +39,9 @@ class WalletServicer(wallet_pb2_grpc.WalletServiceServicer):
 
     async def GetPolymarketProfile(self, request, context):
         return await get_polymarket_profile.handle(request, context)
+
+    async def GetFullProfile(self, request, context):
+        return await get_full_profile.handle(request, context)
 
 
 async def serve(port: int = 50051) -> None:
