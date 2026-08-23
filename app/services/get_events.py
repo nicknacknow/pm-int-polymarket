@@ -10,9 +10,9 @@ import clients.gamma as gamma
 from transformers.get_events import to_internal_event
 
 
-async def get_events(limit: int = 20, offset: int = 0) -> list[dict[str, Any]]:
+async def get_events(limit: int = 20, offset: int = 0, closed: bool = False) -> list[dict[str, Any]]:
     """Return events with nested markets, normalized to internal model."""
-    raw = await gamma.fetch_events(limit=limit, offset=offset)
+    raw = await gamma.fetch_events(limit=limit, offset=offset, closed=closed)
     return [to_internal_event(ev) for ev in raw]
 
 

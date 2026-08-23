@@ -26,8 +26,9 @@ async def _get(path: str, params: dict[str, Any] | None = None) -> Any:
     return data
 
 
-async def fetch_events(limit: int = 20, offset: int = 0) -> list[dict[str, Any]]:
-    data = await _get("/events", {"limit": limit, "offset": offset, "closed": "false"})
+async def fetch_events(limit: int = 20, offset: int = 0, closed: bool = False) -> list[dict[str, Any]]:
+    params = {"limit": limit, "offset": offset, "closed": "true" if closed else "false"}
+    data = await _get("/events", params)
     if isinstance(data, list):
         data.sort(key=lambda e: float(e.get("volume", 0) or 0), reverse=True)
     return data or []
