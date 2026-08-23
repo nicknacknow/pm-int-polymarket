@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package market_data;
+
+// Polymarket market/event metadata + trade-title resolution.
+// Contract is CHUNKY: one call returns a complete enriched payload so
+// consumers never make N per-item requests.
+service MarketDataService {
+  // List events (paginated, sorted by volume). Returns events with
+  // nested markets in one response.
+  rpc GetEvents (GetEventsRequest) returns (GetEventsResponse);
+
+  // Event detail with its nested markets + normalized fields.
+  rpc GetEventDetail (GetEventDetailRequest) returns (Event);
+
+  // Resolve a market title from condition_id + token_id (3-tier resolver).
+  rpc ResolveMarketTitle (ResolveMarketTitleRequest) returns (ResolveMarketTitleResponse);
+
+  // Recent trades enriched with event title + market question.
+  // Single call replaces per-trade title lookups in consumers.
+  rpc GetEnrichedFeed (GetEnrichedFeedRequest) returns (GetEnrichedFeedResponse);
+}
+
+message GetEventsRequest {
+  int32 limit = 1;   // default 20
+  int32 offset = 2;  // default 0
+  bool closed = 3;   // include closed events, default false
+}
+
+message GetEventsResponse {
+  repeated Event events = 1;
+}
+
+message GetEventDetailRequest {
+  int32 event_id = 1;
+}
+
+message Market {
+  string condition_id = 1;
+  string question = 2;
+  repeated string outcomes = 3;
+  string yes_price = 4;
+  string no_price = 5;
+  string volume = 6;
+  string token_id = 7;
+  bool closed = 8;
+}
+
+message Event {
+  int32 id = 1;
+  string title = 2;
+  string slug = 3;
+  string description = 4;
+  string volume = 5;
+  repeated Market markets = 6;
+}
+
+message ResolveMarketTitleRequest {
+  string condition_id = 1;
+  string token_id = 2;
+}
+
+message ResolveMarketTitleResponse {
+  string title = 1;
+}
+
+message EnrichedTrade {
+  string wallet = 1;
+  string token_id = 2;
+  string condition_id = 3;
+  string side = 4;         // BUY | SELL
+  double usdc = 5;
+  double price = 6;
+  string timestamp = 7;    // ISO-8601
+  string tx = 8;
+  string event_title = 9;  // resolved by the service
+  string market_question = 10;
+}
+
+message GetEnrichedFeedRequest {
+  int32 limit = 1;    // default 100
+  double min_usdc = 2; // 0 = no filter
+}
+
+message GetEnrichedFeedResponse {
+  repeated EnrichedTrade trades = 1;
+  int32 count = 2;
+}
